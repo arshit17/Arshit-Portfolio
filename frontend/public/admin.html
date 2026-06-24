@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Admin Panel — Arshit Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#05050A;--s1:#0D0D1A;--s2:#12122A;
+  --border:rgba(255,255,255,0.08);
+  --teal:#00E5C3;--amber:#FFB347;--rose:#FF4D8D;--lavender:#B8A9FF;
+  --text:#F0EEF8;--muted:#8886A0;
+  --display:'Syne',sans-serif;--body:'Inter',sans-serif;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--body);min-height:100vh;line-height:1.6}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:1.5rem}
+.login-box{background:var(--s1);border:1px solid var(--border);border-radius:20px;padding:clamp(2rem,5vw,3rem);width:100%;max-width:420px;text-align:center}
+.login-logo{font-family:var(--display);font-size:1.4rem;font-weight:800;background:linear-gradient(120deg,var(--teal),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1.75rem}
+.login-box h2{font-family:var(--display);font-size:1.6rem;font-weight:800;margin-bottom:.4rem}
+.login-box p{color:var(--muted);font-size:.88rem;margin-bottom:2rem}
+.inp-group{display:flex;flex-direction:column;gap:.35rem;text-align:left;margin-bottom:1rem}
+.inp-group label{font-size:.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.inp-group input{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.7rem 1rem;color:var(--text);font-family:var(--body);font-size:.9rem;outline:none;width:100%;transition:border-color .2s}
+.inp-group input:focus{border-color:rgba(0,229,195,.4)}
+.login-err{font-size:.82rem;color:var(--rose);padding:.5rem .75rem;background:rgba(255,77,141,.08);border:1px solid rgba(255,77,141,.2);border-radius:8px;margin-bottom:.75rem;display:none}
+.btn-full{width:100%;padding:.8rem;border:none;border-radius:8px;background:var(--teal);color:#000;font-family:var(--body);font-size:.9rem;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-full:hover{opacity:.9}
+.btn-full:disabled{opacity:.6;cursor:not-allowed}
+
+/* ADMIN LAYOUT */
+#admin-screen{display:none;min-height:100vh}
+.admin-nav{position:sticky;top:0;z-index:100;background:rgba(5,5,10,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:.9rem clamp(1rem,3vw,2.5rem);gap:1rem;flex-wrap:wrap}
+.admin-nav .logo{font-family:var(--display);font-size:1rem;font-weight:800;background:linear-gradient(120deg,var(--teal),var(--lavender));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;text-decoration:none}
+.admin-nav-right{display:flex;align-items:center;gap:.75rem;flex-wrap:wrap}
+.nav-chip{font-size:.72rem;font-weight:600;padding:.28rem .75rem;border-radius:100px;background:rgba(0,229,195,.1);border:1px solid rgba(0,229,195,.2);color:var(--teal)}
+.btn-sm{font-size:.78rem;font-weight:600;padding:.35rem .9rem;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:var(--body);transition:color .2s,border-color .2s;text-decoration:none;display:inline-block}
+.btn-sm:hover{color:var(--text);border-color:rgba(255,255,255,.2)}
+.btn-sm.danger:hover{color:var(--rose);border-color:rgba(255,77,141,.3)}
+
+.admin-body{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 57px)}
+
+/* SIDEBAR */
+.sidebar{background:var(--s1);border-right:1px solid var(--border);padding:1.5rem 0;position:sticky;top:57px;height:calc(100vh - 57px);overflow-y:auto}
+.sidebar-section{font-size:.62rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.15em;padding:.75rem 1.25rem .35rem}
+.sidebar a{display:flex;align-items:center;gap:.6rem;padding:.65rem 1.25rem;font-size:.84rem;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s,background .2s;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:var(--body)}
+.sidebar a:hover,.sidebar a.active{color:var(--text);background:rgba(255,255,255,.05)}
+.sidebar a.active{color:var(--teal);border-right:2px solid var(--teal)}
+.sidebar a span{font-size:1rem}
+
+/* CONTENT */
+.admin-content{padding:2rem clamp(1rem,3vw,2.5rem);overflow-y:auto}
+.panel{display:none}
+.panel.active{display:block}
+.panel-header{margin-bottom:2rem}
+.panel-header h2{font-family:var(--display);font-size:1.5rem;font-weight:800;margin-bottom:.25rem}
+.panel-header p{color:var(--muted);font-size:.85rem}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border);border-radius:14px;padding:1.5rem;margin-bottom:1.25rem}
+.card h3{font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:1.1rem;display:flex;align-items:center;gap:.5rem}
+.card-actions{display:flex;gap:.5rem;margin-top:1.25rem;flex-wrap:wrap}
+
+/* FORM ELEMENTS */
+.fg{display:flex;flex-direction:column;gap:.35rem;margin-bottom:.9rem}
+.fg label{font-size:.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.fg input,.fg textarea,.fg select{background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:.6rem .85rem;color:var(--text);font-family:var(--body);font-size:.86rem;outline:none;width:100%;transition:border-color .2s}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:rgba(0,229,195,.35)}
+.fg textarea{resize:vertical;min-height:80px}
+.fg-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.fg-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.toggle-wrap{display:flex;align-items:center;gap:.75rem}
+.toggle{position:relative;width:42px;height:22px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:rgba(255,255,255,.12);border-radius:11px;cursor:pointer;transition:.3s}
+.toggle-slider::before{content:'';position:absolute;height:16px;width:16px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked+.toggle-slider{background:var(--teal)}
+.toggle input:checked+.toggle-slider::before{transform:translateX(20px)}
+.toggle-label{font-size:.85rem;color:var(--text)}
+
+/* SAVE BUTTON */
+.btn-save{background:var(--teal);color:#000;border:none;border-radius:8px;padding:.65rem 1.5rem;font-size:.86rem;font-weight:600;cursor:pointer;font-family:var(--body);transition:opacity .2s}
+.btn-save:hover{opacity:.88}
+.btn-save:disabled{opacity:.5;cursor:not-allowed}
+.btn-danger{background:rgba(255,77,141,.1);color:var(--rose);border:1px solid rgba(255,77,141,.25);border-radius:8px;padding:.55rem 1rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:var(--body);transition:background .2s}
+.btn-danger:hover{background:rgba(255,77,141,.2)}
+.btn-add{background:rgba(0,229,195,.08);color:var(--teal);border:1px solid rgba(0,229,195,.2);border-radius:8px;padding:.55rem 1rem;font-size:.8rem;font-weight:600;cursor:pointer;font-family:var(--body);transition:background .2s}
+.btn-add:hover{background:rgba(0,229,195,.15)}
+
+/* SAVE STATUS */
+.save-status{font-size:.8rem;padding:.45rem .85rem;border-radius:7px;display:none;margin-left:.5rem}
+.save-status.ok{background:rgba(0,229,195,.1);color:var(--teal);border:1px solid rgba(0,229,195,.2);display:inline-block}
+.save-status.err{background:rgba(255,77,141,.1);color:var(--rose);border:1px solid rgba(255,77,141,.2);display:inline-block}
+
+/* MESSAGES PANEL */
+.msg-list{display:flex;flex-direction:column;gap:.75rem}
+.msg-item{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.25rem}
+.msg-meta{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;flex-wrap:wrap;margin-bottom:.5rem}
+.msg-from{font-weight:600;font-size:.9rem}
+.msg-date{font-size:.72rem;color:var(--muted)}
+.msg-subject{font-size:.78rem;color:var(--teal);margin-bottom:.4rem}
+.msg-body{font-size:.83rem;color:var(--muted);line-height:1.65;white-space:pre-wrap}
+
+/* ARRAY ITEM */
+.arr-item{background:var(--s2);border:1px solid var(--border);border-radius:10px;padding:1.1rem;margin-bottom:.75rem;position:relative}
+.arr-item-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem}
+.arr-item-title{font-size:.82rem;font-weight:600;color:var(--lavender)}
+
+/* TAGS EDITOR */
+.tags-editor{display:flex;flex-wrap:wrap;gap:.35rem;padding:.5rem;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;min-height:42px;align-items:flex-start}
+.tag-pill{display:inline-flex;align-items:center;gap:.35rem;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:.22rem .6rem;font-size:.73rem;color:var(--text)}
+.tag-pill button{background:none;border:none;color:var(--rose);cursor:pointer;font-size:.85rem;line-height:1;padding:0;display:flex;align-items:center}
+.tag-add-row{display:flex;gap:.4rem;margin-top:.5rem}
+.tag-add-row input{flex:1;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:6px;padding:.4rem .7rem;color:var(--text);font-family:var(--body);font-size:.8rem;outline:none}
+.tag-add-row input:focus{border-color:rgba(0,229,195,.3)}
+.tag-add-row button{background:rgba(0,229,195,.1);border:1px solid rgba(0,229,195,.2);color:var(--teal);border-radius:6px;padding:.4rem .75rem;font-size:.78rem;font-weight:600;cursor:pointer;white-space:nowrap;font-family:var(--body)}
+
+/* RESPONSIVE */
+@media(max-width:720px){
+  .admin-body{grid-template-columns:1fr}
+  .sidebar{position:static;height:auto;display:flex;flex-direction:row;overflow-x:auto;padding:.5rem 0;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar-section{display:none}
+  .sidebar a{white-space:nowrap;flex-direction:column;gap:.2rem;font-size:.72rem;padding:.5rem .75rem;border-right:none!important}
+  .sidebar a.active{border-right:none;border-bottom:2px solid var(--teal)}
+  .fg-row,.fg-row-3{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .admin-nav{padding:.75rem 1rem}
+  .admin-content{padding:1.25rem 1rem}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-box">
+    <div class="login-logo">AM Admin</div>
+    <h2>Welcome back</h2>
+    <p>Sign in to manage your portfolio content</p>
+    <div class="login-err" id="login-err"></div>
+    <div class="inp-group">
+      <label>Username</label>
+      <input type="text" id="l-user" placeholder="arshit" autocomplete="username"/>
+    </div>
+    <div class="inp-group">
+      <label>Password</label>
+      <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password"/>
+    </div>
+    <br/>
+    <button class="btn-full" id="login-btn" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-screen">
+  <nav class="admin-nav">
+    <a class="logo" href="index.html">← Portfolio</a>
+    <div class="admin-nav-right">
+      <span class="nav-chip" id="user-chip">Logged in</span>
+      <a class="btn-sm" href="index.html" target="_blank">View Site ↗</a>
+      <button class="btn-sm danger" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <div class="admin-body">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-section">Content</div>
+      <a onclick="showPanel('hero')" class="active" id="tab-hero"><span>🏠</span> Hero</a>
+      <a onclick="showPanel('stats')" id="tab-stats"><span>📊</span> Stats</a>
+      <a onclick="showPanel('skills')" id="tab-skills"><span>⚡</span> Skills</a>
+      <a onclick="showPanel('experience')" id="tab-experience"><span>💼</span> Experience</a>
+      <a onclick="showPanel('projects')" id="tab-projects"><span>🚀</span> Projects</a>
+      <a onclick="showPanel('achievements')" id="tab-achievements"><span>🏆</span> Achievements</a>
+    </nav>
+
+    <main class="admin-content">
+
+      <!-- HERO -->
+      <div class="panel active" id="panel-hero">
+        <div class="panel-header">
+          <h2>Hero Section</h2>
+          <p>Your name, role, tagline and contact details.</p>
+        </div>
+        <div class="card">
+          <h3>👤 Personal Info</h3>
+          <div class="fg-row">
+            <div class="fg"><label>Full Name</label><input id="h-name" type="text"/></div>
+            <div class="fg"><label>Role Title</label><input id="h-role" type="text"/></div>
+          </div>
+          <div class="fg"><label>Location</label><input id="h-location" type="text"/></div>
+          <div class="fg"><label>Tagline (bold part after role)</label><input id="h-tagline" type="text"/></div>
+          <div class="fg"><label>Sub-text (second line)</label><textarea id="h-sub"></textarea></div>
+          <div class="fg">
+            <label>Status</label>
+            <div class="toggle-wrap">
+              <label class="toggle"><input type="checkbox" id="h-available"/><span class="toggle-slider"></span></label>
+              <span class="toggle-label" id="h-avail-label">Available for work</span>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🔗 Contact & Social</h3>
+          <div class="fg-row">
+            <div class="fg"><label>Email</label><input id="h-email" type="email"/></div>
+            <div class="fg"><label>Phone</label><input id="h-phone" type="text"/></div>
+          </div>
+          <div class="fg-row">
+            <div class="fg"><label>GitHub URL</label><input id="h-github" type="url"/></div>
+            <div class="fg"><label>LinkedIn URL</label><input id="h-linkedin" type="url"/></div>
+          </div>
+        </div>
+        <div class="card-actions">
+          <button class="btn-save" onclick="saveSection('hero')">Save Hero</button>
+          <span class="save-status" id="status-hero"></span>
+        </div>
+      </div>
+
+      <!-- STATS -->
+      <div class="panel" id="panel-stats">
+        <div class="panel-header">
+          <h2>Stats Bar</h2>
+          <p>The 4 numbers shown below your hero section.</p>
+        </div>
+        <div id="stats-editor"></div>
+        <div class="card-actions">
+          <button class="btn-save" onclick="saveSection('stats')">Save Stats</button>
+          <span class="save-status" id="status-stats"></span>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="panel" id="panel-skills">
+        <div class="panel-header">
+          <h2>Skills</h2>
+          <p>Your skill categories and technology tags.</p>
+        </div>
+        <div id="skills-editor"></div>
+        <div class="card-actions">
+          <button class="btn-add" onclick="addSkill()">+ Add Skill Category</button>
+          <button class="btn-save" onclick="saveSection('skills')">Save Skills</button>
+          <span class="save-status" id="status-skills"></span>
+        </div>
+      </div>
+
+      <!-- EXPERIENCE -->
+      <div class="panel" id="panel-experience">
+        <div class="panel-header">
+          <h2>Experience</h2>
+          <p>Your work history and internships.</p>
+        </div>
+        <div id="exp-editor"></div>
+        <div class="card-actions">
+          <button class="btn-add" onclick="addExp()">+ Add Experience</button>
+          <button class="btn-save" onclick="saveSection('experience')">Save Experience</button>
+          <span class="save-status" id="status-experience"></span>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="panel" id="panel-projects">
+        <div class="panel-header">
+          <h2>Projects</h2>
+          <p>Your featured projects and builds.</p>
+        </div>
+        <div id="proj-editor"></div>
+        <div class="card-actions">
+          <button class="btn-add" onclick="addProject()">+ Add Project</button>
+          <button class="btn-save" onclick="saveSection('projects')">Save Projects</button>
+          <span class="save-status" id="status-projects"></span>
+        </div>
+      </div>
+
+      <!-- ACHIEVEMENTS -->
+      <div class="panel" id="panel-achievements">
+        <div class="panel-header">
+          <h2>Achievements</h2>
+          <p>Certifications, milestones and recognition.</p>
+        </div>
+        <div id="ach-editor"></div>
+        <div class="card-actions">
+          <button class="btn-add" onclick="addAch()">+ Add Achievement</button>
+          <button class="btn-save" onclick="saveSection('achievements')">Save Achievements</button>
+          <span class="save-status" id="status-achievements"></span>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+const API = window.BACKEND_URL || 'http://localhost:5000';
+let TOKEN = localStorage.getItem('admin_token') || '';
+let DATA = {};
+
+// ── AUTH ─────────────────────────────────────────────────────────────────
+async function doLogin() {
+  const btn = document.getElementById('login-btn');
+  const err = document.getElementById('login-err');
+  const username = document.getElementById('l-user').value.trim();
+  const password = document.getElementById('l-pass').value;
+  err.style.display = 'none';
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const res = await fetch(`${API}/api/admin/login`, {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({username, password})
+    });
+    const data = await res.json();
+    if (res.ok) {
+      TOKEN = data.token;
+      localStorage.setItem('admin_token', TOKEN);
+      document.getElementById('user-chip').textContent = `👤 ${data.username}`;
+      await loadData();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'block';
+    } else {
+      err.textContent = data.error || 'Login failed';
+      err.style.display = 'block';
+    }
+  } catch {
+    err.textContent = 'Cannot reach server. Is the backend running?';
+    err.style.display = 'block';
+  } finally { btn.disabled = false; btn.textContent = 'Sign In'; }
+}
+
+function logout() {
+  localStorage.removeItem('admin_token');
+  TOKEN = '';
+  location.reload();
+}
+
+// Auto-login if token exists
+if (TOKEN) {
+  (async () => {
+    try {
+      await loadData();
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('admin-screen').style.display = 'block';
+    } catch { TOKEN = ''; localStorage.removeItem('admin_token'); }
+  })();
+}
+
+// Enter key on login
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && document.getElementById('login-screen').style.display !== 'none') doLogin();
+});
+
+// ── DATA ─────────────────────────────────────────────────────────────────
+async function loadData() {
+  const res = await fetch(`${API}/api/portfolio`);
+  if (!res.ok) throw new Error('Failed to load');
+  DATA = await res.json();
+  renderAll();
+}
+
+async function saveSection(section) {
+  const status = document.getElementById(`status-${section}`);
+  status.className = 'save-status';
+  status.textContent = '';
+  const payload = getSection(section);
+  try {
+    const res = await fetch(`${API}/api/admin/portfolio/${section}`, {
+      method: 'PATCH',
+      headers: {'Content-Type':'application/json','Authorization':`Bearer ${TOKEN}`},
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (res.ok) {
+      DATA[section] = data.data;
+      status.className = 'save-status ok'; status.textContent = '✓ Saved!';
+    } else if (res.status === 401) {
+      status.className = 'save-status err'; status.textContent = 'Session expired. Please log in again.';
+      setTimeout(() => logout(), 2000);
+    } else {
+      status.className = 'save-status err'; status.textContent = data.error || 'Save failed';
+    }
+  } catch {
+    status.className = 'save-status err'; status.textContent = 'Network error';
+  }
+  setTimeout(() => { status.className = 'save-status'; status.textContent = ''; }, 3500);
+}
+
+// ── PANEL NAV ────────────────────────────────────────────────────────────
+function showPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.sidebar a').forEach(a => a.classList.remove('active'));
+  document.getElementById(`panel-${name}`).classList.add('active');
+  document.getElementById(`tab-${name}`).classList.add('active');
+}
+
+// ── RENDER ALL ───────────────────────────────────────────────────────────
+function renderAll() {
+  renderHeroPanel(DATA.hero);
+  renderStatsPanel(DATA.stats);
+  renderSkillsPanel(DATA.skills);
+  renderExpPanel(DATA.experience);
+  renderProjPanel(DATA.projects);
+  renderAchPanel(DATA.achievements);
+}
+
+// ── HERO ─────────────────────────────────────────────────────────────────
+function renderHeroPanel(h) {
+  if(!h) return;
+  document.getElementById('h-name').value = h.name||'';
+  document.getElementById('h-role').value = h.role||'';
+  document.getElementById('h-location').value = h.location||'';
+  document.getElementById('h-tagline').value = h.tagline||'';
+  document.getElementById('h-sub').value = h.sub||'';
+  document.getElementById('h-email').value = h.email||'';
+  document.getElementById('h-phone').value = h.phone||'';
+  document.getElementById('h-github').value = h.github||'';
+  document.getElementById('h-linkedin').value = h.linkedin||'';
+  const av = document.getElementById('h-available');
+  av.checked = !!h.available;
+  av.addEventListener('change', () => {
+    document.getElementById('h-avail-label').textContent = av.checked ? 'Available for work' : 'Not available';
+  });
+  document.getElementById('h-avail-label').textContent = h.available ? 'Available for work' : 'Not available';
+}
+
+function getSection(section) {
+  if (section === 'hero') return {
+    name: v('h-name'), role: v('h-role'), location: v('h-location'),
+    tagline: v('h-tagline'), sub: v('h-sub'), email: v('h-email'),
+    phone: v('h-phone'), github: v('h-github'), linkedin: v('h-linkedin'),
+    available: document.getElementById('h-available').checked
+  };
+  if (section === 'stats') return getStats();
+  if (section === 'skills') return getSkills();
+  if (section === 'experience') return getExps();
+  if (section === 'projects') return getProjects();
+  if (section === 'achievements') return getAchs();
+}
+
+// ── STATS ────────────────────────────────────────────────────────────────
+function renderStatsPanel(stats) {
+  document.getElementById('stats-editor').innerHTML = (stats||[]).map((s,i) => `
+    <div class="card arr-item" id="stat-${i}">
+      <div class="arr-item-header"><span class="arr-item-title">Stat ${i+1}</span>
+        <button class="btn-danger" onclick="removeStat(${i})">Remove</button>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Value</label><input class="stat-val" value="${esc(s.value)}"/></div>
+        <div class="fg"><label>Label</label><input class="stat-lbl" value="${esc(s.label)}"/></div>
+      </div>
+    </div>`).join('') + `
+    <button class="btn-add" onclick="addStat()" style="margin-bottom:1rem">+ Add Stat</button>`;
+}
+
+function getStats() {
+  return [...document.querySelectorAll('#stats-editor .arr-item')].map(el => ({
+    value: el.querySelector('.stat-val').value,
+    label: el.querySelector('.stat-lbl').value
+  }));
+}
+function addStat() { DATA.stats.push({value:'0',label:'New Stat'}); renderStatsPanel(DATA.stats); }
+function removeStat(i) { DATA.stats.splice(i,1); renderStatsPanel(DATA.stats); }
+
+// ── SKILLS ───────────────────────────────────────────────────────────────
+function renderSkillsPanel(skills) {
+  document.getElementById('skills-editor').innerHTML = (skills||[]).map((s,i) => `
+    <div class="card arr-item" id="skill-${i}">
+      <div class="arr-item-header"><span class="arr-item-title">Category ${i+1}</span>
+        <button class="btn-danger" onclick="removeSkill(${i})">Remove</button>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Icon (emoji)</label><input class="skill-icon" value="${esc(s.icon)}"/></div>
+        <div class="fg"><label>Title</label><input class="skill-title" value="${esc(s.title)}"/></div>
+      </div>
+      <div class="fg"><label>Tags</label>${tagsEditor(s.tags, `skill-tags-${i}`, i)}</div>
+    </div>`).join('');
+}
+
+function tagsEditor(tags, id, idx) {
+  return `<div class="tags-editor" id="${id}">
+    ${(tags||[]).map((t,ti) => `<span class="tag-pill">${esc(t)}<button onclick="removeTag('${id}',${ti})" title="Remove">×</button></span>`).join('')}
+  </div>
+  <div class="tag-add-row">
+    <input id="${id}-inp" placeholder="Add tag..." onkeydown="if(event.key==='Enter'){event.preventDefault();addTag('${id}','skill',${idx})}"/>
+    <button onclick="addTag('${id}','skill',${idx})">Add</button>
+  </div>`;
+}
+
+function addTag(editorId, type, idx) {
+  const inp = document.getElementById(`${editorId}-inp`);
+  const val = inp.value.trim();
+  if (!val) return;
+  if (type === 'skill') DATA.skills[idx].tags.push(val);
+  inp.value = '';
+  renderSkillsPanel(DATA.skills);
+}
+
+function removeTag(editorId, tagIdx) {
+  const match = editorId.match(/skill-tags-(\d+)/);
+  if (match) { DATA.skills[+match[1]].tags.splice(tagIdx,1); renderSkillsPanel(DATA.skills); }
+}
+
+function getSkills() {
+  return [...document.querySelectorAll('#skills-editor .arr-item')].map((el,i) => ({
+    icon: el.querySelector('.skill-icon').value,
+    title: el.querySelector('.skill-title').value,
+    tags: DATA.skills[i]?.tags || []
+  }));
+}
+function addSkill() { DATA.skills.push({icon:'🔷',title:'New Category',tags:[]}); renderSkillsPanel(DATA.skills); }
+function removeSkill(i) { DATA.skills.splice(i,1); renderSkillsPanel(DATA.skills); }
+
+// ── EXPERIENCE ───────────────────────────────────────────────────────────
+function renderExpPanel(exps) {
+  document.getElementById('exp-editor').innerHTML = (exps||[]).map((e,i) => `
+    <div class="card arr-item" id="exp-${i}">
+      <div class="arr-item-header"><span class="arr-item-title">Experience ${i+1}</span>
+        <button class="btn-danger" onclick="removeExp(${i})">Remove</button>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Date Range</label><input class="exp-date" value="${esc(e.date)}"/></div>
+        <div class="fg"><label>Role Title</label><input class="exp-role" value="${esc(e.role)}"/></div>
+      </div>
+      <div class="fg"><label>Company & Location</label><input class="exp-co" value="${esc(e.company)}"/></div>
+      <div class="fg"><label>Bullet Points (one per line)</label>
+        <textarea class="exp-pts" rows="4">${(e.points||[]).map(esc).join('\n')}</textarea>
+      </div>
+    </div>`).join('');
+}
+
+function getExps() {
+  return [...document.querySelectorAll('#exp-editor .arr-item')].map(el => ({
+    date: el.querySelector('.exp-date').value,
+    role: el.querySelector('.exp-role').value,
+    company: el.querySelector('.exp-co').value,
+    points: el.querySelector('.exp-pts').value.split('\n').map(s=>s.trim()).filter(Boolean)
+  }));
+}
+function addExp() { DATA.experience.unshift({date:'Month YYYY — Month YYYY',role:'New Role',company:'Company · Location',points:[]}); renderExpPanel(DATA.experience); }
+function removeExp(i) { DATA.experience.splice(i,1); renderExpPanel(DATA.experience); }
+
+// ── PROJECTS ─────────────────────────────────────────────────────────────
+function renderProjPanel(projects) {
+  document.getElementById('proj-editor').innerHTML = (projects||[]).map((p,i) => `
+    <div class="card arr-item" id="proj-${i}">
+      <div class="arr-item-header"><span class="arr-item-title">Project ${i+1}</span>
+        <button class="btn-danger" onclick="removeProject(${i})">Remove</button>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Title</label><input class="proj-title" value="${esc(p.title)}"/></div>
+        <div class="fg"><label>Badge Label</label><input class="proj-badge" value="${esc(p.badge)}"/></div>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Icon (emoji)</label><input class="proj-icon" value="${esc(p.icon)}"/></div>
+      </div>
+      <div class="fg"><label>Description</label><textarea class="proj-desc" rows="3">${esc(p.description)}</textarea></div>
+      <div class="fg-row">
+        <div class="fg"><label>GitHub URL</label><input class="proj-gh" value="${esc(p.github)}"/></div>
+        <div class="fg"><label>Live URL</label><input class="proj-live" value="${esc(p.live||'')}"/></div>
+      </div>
+      <div class="fg"><label>Stack (comma-separated)</label>
+        <input class="proj-stack" value="${esc((p.stack||[]).join(', '))}"/>
+      </div>
+    </div>`).join('');
+}
+
+function getProjects() {
+  return [...document.querySelectorAll('#proj-editor .arr-item')].map(el => ({
+    title: el.querySelector('.proj-title').value,
+    badge: el.querySelector('.proj-badge').value,
+    icon: el.querySelector('.proj-icon').value,
+    description: el.querySelector('.proj-desc').value,
+    github: el.querySelector('.proj-gh').value,
+    live: el.querySelector('.proj-live').value,
+    stack: el.querySelector('.proj-stack').value.split(',').map(s=>s.trim()).filter(Boolean)
+  }));
+}
+function addProject() { DATA.projects.push({icon:'💡',badge:'New Project',title:'Project Name',description:'Description',stack:[],github:'',live:''}); renderProjPanel(DATA.projects); }
+function removeProject(i) { DATA.projects.splice(i,1); renderProjPanel(DATA.projects); }
+
+// ── ACHIEVEMENTS ─────────────────────────────────────────────────────────
+function renderAchPanel(achs) {
+  document.getElementById('ach-editor').innerHTML = (achs||[]).map((a,i) => `
+    <div class="card arr-item" id="ach-${i}">
+      <div class="arr-item-header"><span class="arr-item-title">Achievement ${i+1}</span>
+        <button class="btn-danger" onclick="removeAch(${i})">Remove</button>
+      </div>
+      <div class="fg-row">
+        <div class="fg"><label>Icon (emoji)</label><input class="ach-icon" value="${esc(a.icon)}"/></div>
+        <div class="fg"><label>Title</label><input class="ach-title" value="${esc(a.title)}"/></div>
+      </div>
+      <div class="fg"><label>Description</label><textarea class="ach-desc" rows="2">${esc(a.desc)}</textarea></div>
+    </div>`).join('');
+}
+
+function getAchs() {
+  return [...document.querySelectorAll('#ach-editor .arr-item')].map(el => ({
+    icon: el.querySelector('.ach-icon').value,
+    title: el.querySelector('.ach-title').value,
+    desc: el.querySelector('.ach-desc').value
+  }));
+}
+function addAch() { DATA.achievements.push({icon:'⭐',title:'New Achievement',desc:'Description here'}); renderAchPanel(DATA.achievements); }
+function removeAch(i) { DATA.achievements.splice(i,1); renderAchPanel(DATA.achievements); }
+
+// ── UTILS ────────────────────────────────────────────────────────────────
+function v(id) { return document.getElementById(id)?.value?.trim() || ''; }
+function esc(str) { return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+</script>
+</body>
+</html>
