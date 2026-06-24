@@ -2,7 +2,7 @@
 // In production, replace with your Railway/Render backend URL.
 // This script is loaded before index.html and admin.html.
 
-window.BACKEND_URL = "http://localhost:5000";
+window.BACKEND_URL = "https://arshit-portfolio.onrender.com";
 
 // ── FOR PRODUCTION ───────────────────────────────────────────────────────
 // After deploying backend to Railway or Render, change the line above to:
