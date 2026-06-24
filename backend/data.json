@@ -1,0 +1,123 @@
+{
+  "hero": {
+    "name": "Arshit Mittal",
+    "role": "Full Stack Developer",
+    "location": "Jaipur, India",
+    "tagline": "I build fast, scalable web apps with React, Node.js & MySQL.",
+    "sub": "3 internships, 200+ DSA problems, and a love for clean code that ships on time.",
+    "available": true,
+    "email": "mittalarshit56@gmail.com",
+    "phone": "+91 94610 33257",
+    "github": "https://github.com/arshit17",
+    "linkedin": "https://linkedin.com/in/arshit-mittal-979a3427a"
+  },
+  "stats": [
+    { "value": "3", "label": "Internships" },
+    { "value": "200+", "label": "DSA Solved" },
+    { "value": "5+", "label": "Production Apps" },
+    { "value": "7.3", "label": "CGPA / 10" }
+  ],
+  "skills": [
+    {
+      "icon": "⚡",
+      "title": "Languages",
+      "tags": ["JavaScript ES6+", "Python", "C++", "SQL"]
+    },
+    {
+      "icon": "🎨",
+      "title": "Frontend",
+      "tags": ["React.js", "HTML5", "CSS3", "Bootstrap", "Three.js"]
+    },
+    {
+      "icon": "🔧",
+      "title": "Backend",
+      "tags": ["Node.js", "Express.js", "REST API", "JWT Auth"]
+    },
+    {
+      "icon": "🗄️",
+      "title": "Database & Tools",
+      "tags": ["MySQL", "Git", "GitHub", "Postman", "DSA", "OOP", "ML Basics"]
+    }
+  ],
+  "experience": [
+    {
+      "date": "May 2026 — Jul 2026",
+      "role": "AI Summer Intern",
+      "company": "Sysquare Technologies · Jaipur, Rajasthan",
+      "points": [
+        "Applying Python & ML fundamentals to real-world problems in a structured AI programme.",
+        "Contributing to data processing pipelines and model evaluation workflows with the core engineering team."
+      ]
+    },
+    {
+      "date": "May 2025 — Jul 2025",
+      "role": "Full Stack Web Developer Intern",
+      "company": "CodingSthan Technologies · Jaipur, Rajasthan",
+      "points": [
+        "Built RESTful APIs with JWT auth using Node.js & Express.js across 5+ production web apps.",
+        "Owned full dev lifecycle — MySQL schema, backend logic, React.js frontend — delivering ~20% ahead of deadlines.",
+        "Collaborated in a 5-member Agile team across daily standups, code reviews, and sprint planning."
+      ]
+    },
+    {
+      "date": "Jun 2024 — Jul 2024",
+      "role": "Frontend Web Developer Intern",
+      "company": "Aerophantom Technologies · Jaipur, Rajasthan",
+      "points": [
+        "Built 10+ responsive pages using HTML5, CSS3, JavaScript & Bootstrap with full cross-browser compatibility.",
+        "Translated mockups into pixel-accurate code, cutting revision cycles by ~30%."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "icon": "🛒",
+      "badge": "E-Commerce",
+      "title": "Arshit Enterprises",
+      "description": "Full-stack e-commerce platform with 100+ listings, cart, order management, admin dashboard, payment gateway integration, and automated order emails with RBAC.",
+      "stack": ["React.js", "Node.js", "Express", "MySQL", "Nodemailer"],
+      "github": "https://github.com/arshit17/Arshit-Enterprises",
+      "live": "https://arshit-enterprises.vercel.app/"
+    },
+    {
+      "icon": "🏨",
+      "badge": "Booking Platform",
+      "title": "WanderStay",
+      "description": "Hotel booking app with property search, filters, secure JWT authentication, and a complete booking workflow — fully responsive across all devices.",
+      "stack": ["React.js", "Node.js", "Express", "MySQL", "JWT"],
+      "github": "https://github.com/arshit17/MAJORPROJECT",
+      "live": ""
+    },
+    {
+      "icon": "👻",
+      "badge": "WebGL / 3D",
+      "title": "3D Haunted House",
+      "description": "Real-time interactive 3D browser scene with dynamic lighting, baked shadows, particle fog, and animated elements — buttery smooth at 60 fps.",
+      "stack": ["Three.js", "WebGL", "JavaScript"],
+      "github": "https://github.com/arshit17/HauntedHouse",
+      "live": ""
+    }
+  ],
+  "achievements": [
+    {
+      "icon": "🧠",
+      "title": "200+ DSA Problems",
+      "desc": "Arrays, trees, graphs, DP — across multiple competitive programming platforms."
+    },
+    {
+      "icon": "🏆",
+      "title": "Smart India Hackathon 2024",
+      "desc": "College-level selection — built and presented a technical solution in a team hackathon."
+    },
+    {
+      "icon": "🎓",
+      "title": "B.Tech CSE — 7.3 CGPA",
+      "desc": "Poornima Institute of Engineering & Technology, Jaipur. Graduating 2027."
+    },
+    {
+      "icon": "🌏",
+      "title": "Multilingual",
+      "desc": "English (Professional) · Hindi (Native) — at ease in cross-cultural teams."
+    }
+  ]
+}
