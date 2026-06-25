@@ -25,7 +25,10 @@ app.use(express.json());
 app.use(
   cors({
     origin: [
-      "https://arshit-portfolio.vercel.app"
+        "https://arshit-portfolio.vercel.app",
+        "https://arshit-portfolio-f4vlai5az-arshit-kumar-mittals-projects.vercel.app",
+        "http://localhost:5500",
+        "http://127.0.0.1:5500"
     ],
     credentials: true,
   })
